@@ -3,6 +3,10 @@
 Fast tests that need no database server, network or credentials. Run them with
 `uv run pytest -q tests/unit`.
 
+`test_release_contract.py` checks the promotion job dependencies and runs the
+branch check locally with synthetic GitHub variables. Only protected `main`
+passes. Tags, other branches, case variants and unprotected refs must fail.
+
 Adapter tests here use in-process fakes. `test_mysql_store.py` records what the
 MySQL store sends while creating, reading, looking up a claim and starting a
 compare-and-set: every text parameter must be hex-encoded UTF-8, and text that

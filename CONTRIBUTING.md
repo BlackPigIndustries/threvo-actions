@@ -35,9 +35,11 @@ Production releases come from `main`, never directly from `develop`:
 4. Complete the adoption evidence against those exact candidate artifacts.
 5. Create and push the signed version tag on the candidate source commit only
    after the candidate qualification succeeds.
-6. Dispatch `release.yml` with `operation=promote`, the candidate workflow run
-   ID and source commit, and the current adoption-record digest. Approve the
-   protected release environments only after their evidence checks pass. The
+6. Dispatch `release.yml` from protected `main` with `operation=promote`, the
+   candidate workflow run ID and source commit, and the current
+   adoption-record digest. Supply the signed version tag as an input. A dispatch
+   on the tag fails before release review. Approve the protected release
+   environments only after their evidence checks pass. The
    workflow promotes the candidate bytes through TestPyPI and PyPI without a
    rebuild.
 

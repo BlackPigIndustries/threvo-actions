@@ -315,8 +315,19 @@ jobs:
           "$consumer_root/venv/bin/python" -m examples.docs.pydantic_ai_agent
           "$consumer_root/venv/bin/python" -m examples.docs.pydantic_ai_deferred
 
-  review-promotion:
+  validate-promotion-ref:
     if: inputs.operation == 'promote'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require promotion from protected main
+        run: |
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$GITHUB_REF_PROTECTED" = "true"
+
+  review-promotion:
+    if: inputs.operation == 'promote' && github.ref == 'refs/heads/main'
+    needs: validate-promotion-ref
     runs-on: ubuntu-latest
     environment:
       name: release-review
@@ -555,7 +566,7 @@ jobs:
             }
 
   publish-testpypi:
-    if: inputs.operation == 'promote'
+    if: inputs.operation == 'promote' && github.ref == 'refs/heads/main'
     needs: review-promotion
     runs-on: ubuntu-latest
     environment:
@@ -615,6 +626,7 @@ jobs:
           repository-url: https://test.pypi.org/legacy/
 
   verify-testpypi:
+    if: inputs.operation == 'promote' && github.ref == 'refs/heads/main'
     needs: publish-testpypi
     runs-on: ubuntu-latest
     permissions:
@@ -643,6 +655,7 @@ jobs:
             --attempts 12
 
   publish-pypi:
+    if: inputs.operation == 'promote' && github.ref == 'refs/heads/main'
     needs: verify-testpypi
     runs-on: ubuntu-latest
     environment:
@@ -701,6 +714,7 @@ jobs:
           packages-dir: release/packages
 
   verify-pypi:
+    if: inputs.operation == 'promote' && github.ref == 'refs/heads/main'
     needs: publish-pypi
     runs-on: ubuntu-latest
     permissions:

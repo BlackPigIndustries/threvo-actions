@@ -6,7 +6,9 @@
   and a secret scan.
 - `release.yml` (**Release**, manual): builds a candidate from `main`, qualifies
   it (artifacts, Stripe, Pydantic, examples), then publishes to TestPyPI and PyPI
-  with verification after each.
+  with verification after each. Dispatch promotion from protected `main`.
+  The first job checks the exact branch name and protection before requesting
+  the release environments. Every promotion job requires the preceding check.
 - `docs.yml` (**Documentation**): builds and deploys the documentation site.
 - `stripe-qualification.yml` (manual): runs the Stripe sandbox refund
   qualification.

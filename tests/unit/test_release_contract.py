@@ -126,6 +126,62 @@ def test_release_builds_one_reviewed_candidate_and_promotes_same_bytes() -> None
     ) < workflow.index("gh release create")
 
 
+@pytest.mark.parametrize(
+    ("name", "prerequisite"),
+    [
+        ("review-promotion", "validate-promotion-ref"),
+        ("publish-testpypi", "review-promotion"),
+        ("verify-testpypi", "publish-testpypi"),
+        ("publish-pypi", "verify-testpypi"),
+        ("verify-pypi", "publish-pypi"),
+    ],
+)
+def test_promotion_jobs_require_main_and_the_successful_previous_job(
+    name: str, prerequisite: str
+) -> None:
+    workflow = (ROOT / ".github/workflows/release.yml").read_text()
+    body = workflow.split(f"\n  {name}:\n", 1)[1]
+    job = re.split(r"^  [\w-]+:", body, maxsplit=1, flags=re.MULTILINE)[0].splitlines()
+    assert "    if: inputs.operation == 'promote' && github.ref == 'refs/heads/main'" in job
+    assert f"    needs: {prerequisite}" in job
+
+
+@pytest.mark.parametrize(
+    ("ref", "protected", "allowed"),
+    [
+        ("refs/heads/main", "true", True),
+        ("refs/heads/main", "false", False),
+        ("refs/heads/MAIN", "true", False),
+        ("refs/heads/develop", "true", False),
+        ("refs/tags/main", "true", False),
+        ("refs/tags/v1.0.0", "true", False),
+    ],
+)
+def test_promotion_ref_check_runs_before_release_access(
+    ref: str, protected: str, allowed: bool
+) -> None:
+    workflow = (ROOT / ".github/workflows/release.yml").read_text()
+    jobs = workflow.split("\n  validate-promotion-ref:\n", 1)[1]
+    body = jobs.split("\n  review-promotion:", 1)[0]
+    assert "    permissions: {}" in body.splitlines()
+    assert "    environment:" not in body
+    (block,) = _workflow_run_bodies(body)
+    marker, guard = block.split("\n", 1)
+    assert marker == "|"
+    assert [line.strip() for line in guard.splitlines() if line.strip()] == [
+        'test "$GITHUB_REF" = "refs/heads/main"',
+        'test "$GITHUB_REF_PROTECTED" = "true"',
+    ]
+    bash = shutil.which("bash")
+    assert bash is not None
+    result = subprocess.run(  # noqa: S603 -- only the two literal checks above, in an isolated env.
+        [bash, "-e", "-c", guard],
+        env={"GITHUB_REF": ref, "GITHUB_REF_PROTECTED": protected},
+        check=False,
+    )
+    assert (result.returncode == 0) is allowed
+
+
 def test_release_behaviorally_qualifies_the_installed_aws_kms_extra() -> None:
     workflow = (ROOT / ".github/workflows/release.yml").read_text()
 
