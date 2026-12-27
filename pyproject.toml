@@ -67,6 +67,9 @@ stripe-app = [
     "uvicorn>=0.34,<1",
 ]
 
+[dependency-groups]
+skill-check = ["skills-ref==0.1.1"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

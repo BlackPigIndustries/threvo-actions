@@ -217,6 +217,11 @@ The distribution contains a version-matched Agent Skills guide:
 The guide teaches coding agents the same authority, persistence, recovery, and
 verification boundaries as the Python documentation.
 
+From a source checkout, validate the guide with the same locked tool as CI.
+The validator runs in an isolated environment.
+
+    uv run --locked --isolated --only-group skill-check agentskills validate .agents/skills/threvo-actions
+
 ## Threvo workspace integration
 
 This directory is a separate repository and Python distribution. The backend

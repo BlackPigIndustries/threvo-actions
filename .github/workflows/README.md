@@ -13,6 +13,16 @@
 - `stripe-qualification.yml` (manual): runs the Stripe sandbox refund
   qualification.
 
+CI and Documentation pin remote actions to release commits. Check the
+publisher's release tag before updating a commit and its version comment.
+The history scan uses the Gitleaks image digest. The `skill-check` group in
+`uv.lock` supplies the guide validator independently of the library.
+
+The documentation build reads the repository and the existing Pages site.
+Only the documentation deployment gets Pages and identity-token write
+permissions. The release candidate build keeps its uv cache in the runner's
+temporary directory and disables shared cache transfers.
+
 Every job that runs `tests/integration` against a test database also sets
 `THREVO_ACTIONS_REQUIRE_TEST_DATABASE: "1"`, so a missing database address fails
 that job instead of skipping its suites.
